@@ -1,0 +1,44 @@
+---
+- name: Configure report container
+  hosts: report
+
+  tasks:
+    - name: Install Nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true
+
+    - name: Read summary JSON
+      ansible.builtin.slurp:
+        src: "{{ report_dir }}/summary.json"
+      register: summary_file
+
+    - name: Extract total requests
+      ansible.builtin.set_fact:
+        total_requests: "{{ (summary_file.content | b64decode | from_json).total_requests }}"
+
+    - name: Generate homepage
+      ansible.builtin.template:
+        src: templates/index.html.j2
+        dest: "{{ web_root }}/index.html"
+        mode: "0644"
+      notify: Reload Nginx
+
+    - name: Configure Nginx
+      ansible.builtin.template:
+        src: templates/site.conf.j2
+        dest: /etc/nginx/sites-enabled/default
+        mode: "0644"
+      notify: Reload Nginx
+
+    - name: Ensure Nginx is running
+      ansible.builtin.service:
+        name: nginx
+        state: started
+
+  handlers:
+    - name: Reload Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded
