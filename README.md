@@ -3,7 +3,7 @@ Student Name: Sami
 Student ID: 7568
 
 ## PA3 Requirements
-Docker, Terraform, Ansible, Python, Git.
+Prerequisites: Docker Engine, Terraform, Ansible, Python 3, Git.
 
 ## To Run
 Clone the repository and run:
