@@ -30,7 +30,7 @@ resource "docker_container" "pa3_app" {
   }
 
   volumes {
-    host_path      = "/root/net2008-pa3/data"
+    host_path      = abspath("${path.module}/../data")
     container_path = "/data"
     read_only      = true
   }
